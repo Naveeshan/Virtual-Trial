@@ -1,0 +1,101 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark-transparent sticky-top border-bottom border-secondary glassmorphism-nav">
+  <div class="container py-1">
+    <!-- Brand Logo -->
+    <a class="navbar-brand d-flex align-items-center me-4" href="{% url 'home' %}">
+      <div class="logo-box bg-primary bg-gradient rounded-3 p-2 me-2 d-flex align-items-center justify-content-center shadow-lg" style="width: 40px; height: 40px;">
+        <i class="fa-solid fa-glasses text-light fs-5"></i>
+      </div>
+      <span class="fw-bold fs-4 outfit-font tracking-wide bg-gradient-text">AURA</span>
+    </a>
+
+    <!-- Hamburger toggler for small viewports -->
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <!-- Search Bar -->
+      <form class="d-flex mx-auto my-2 my-lg-0 w-50 position-relative" action="{% url 'products' %}" method="GET">
+        <input class="form-control rounded-pill px-4 bg-dark text-light border-secondary w-100 search-input" type="search" name="q" placeholder="Search brands, clothes, sunglasses..." aria-label="Search" value="{{ query|default:'' }}">
+        <button class="btn btn-primary rounded-circle p-2 search-btn position-absolute end-0 top-50 translate-middle-y me-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" type="submit">
+          <i class="fa-solid fa-magnifying-glass fs-7 text-light"></i>
+        </button>
+      </form>
+
+      <!-- Navigation Links -->
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center">
+        <li class="nav-item">
+          <a class="nav-link px-3 outfit-font fw-medium {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3 outfit-font fw-medium {% if request.resolver_match.url_name == 'products' %}active{% endif %}" href="{% url 'products' %}">Shop</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3 outfit-font fw-medium {% if request.resolver_match.url_name == 'tryon' %}active{% endif %}" href="{% url 'tryon' %}">
+            <span class="badge bg-danger bg-gradient blink-badge me-1">Live</span>Try-On Studio
+          </a>
+        </li>
+        
+        <!-- Cart Badge Icon -->
+        <li class="nav-item me-2">
+          <a class="nav-link position-relative px-3" href="{% url 'cart' %}" id="cart-badge-container">
+            <i class="fa-solid fa-bag-shopping fs-5"></i>
+            <span class="position-absolute top-0 start-80 translate-middle badge rounded-pill bg-danger border border-dark px-2 cart-badge">
+              {{ cart.items_count|default:0 }}
+            </span>
+          </a>
+        </li>
+
+        <!-- Light/Dark Mode Switcher -->
+        <li class="nav-item px-2">
+          <button id="theme-toggle" class="btn btn-link nav-link border-0 p-0 text-light fs-5" aria-label="Toggle Theme">
+            <i class="fa-solid fa-moon theme-icon"></i>
+          </button>
+        </li>
+
+        <!-- Auth dropdown / Login elements -->
+        {% if request.user.is_authenticated %}
+          <li class="nav-item dropdown ms-2">
+            <a class="nav-link dropdown-toggle btn btn-outline-secondary btn-sm rounded-pill px-3 text-light d-flex align-items-center border-secondary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-user-circle me-1 fs-6 text-primary"></i>
+              <span class="outfit-font small">{{ request.user.username }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end bg-dark border-secondary shadow-lg mt-2 py-2">
+              <li>
+                <a class="dropdown-item py-2 px-3 small text-light outfit-font d-flex align-items-center" href="{% url 'profile' %}">
+                  <i class="fa-solid fa-address-card me-2 text-secondary"></i>Profile & Orders
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2 px-3 small text-light outfit-font d-flex align-items-center" href="{% url 'wishlist' %}">
+                  <i class="fa-solid fa-heart me-2 text-danger"></i>Wishlist
+                </a>
+              </li>
+              {% if request.user.is_staff %}
+                <li><hr class="dropdown-divider border-secondary"></li>
+                <li>
+                  <a class="dropdown-item py-2 px-3 small text-light outfit-font d-flex align-items-center" href="{% url 'admin_dashboard' %}">
+                    <i class="fa-solid fa-chart-line me-2 text-warning"></i>Admin Dashboard
+                  </a>
+                </li>
+              {% endif %}
+              <li><hr class="dropdown-divider border-secondary"></li>
+              <li>
+                <a class="dropdown-item py-2 px-3 small text-danger outfit-font d-flex align-items-center" href="{% url 'logout' %}">
+                  <i class="fa-solid fa-sign-out-alt me-2"></i>Sign Out
+                </a>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item ms-2">
+            <a class="btn btn-outline-light btn-sm rounded-pill px-3 me-2 text-light" href="{% url 'login' %}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary btn-sm rounded-pill px-3 text-light" href="{% url 'register' %}">Register</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

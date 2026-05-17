@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 220" width="500" height="220">
+  <!-- Hat Brim -->
+  <path d="M10,160 C50,140 450,140 490,160 C420,195 80,195 10,160 Z" fill="#2b2d42" stroke="#1d1e2c" stroke-width="2"/>
+  <!-- Crown Backing shadow -->
+  <path d="M110,160 C100,60 140,20 250,20 C360,20 400,60 390,160 Z" fill="#1b1c2b"/>
+  <!-- Crown Top crease fold -->
+  <path d="M110,160 C105,75 160,40 250,55 C340,40 395,75 390,160 Z" fill="#2b2d42"/>
+  <!-- Indent highlight top -->
+  <path d="M180,50 Q250,65 320,50" fill="none" stroke="#1d1e2c" stroke-width="3"/>
+  <!-- Hat Ribbon band -->
+  <path d="M106,160 C107,143 140,135 250,135 C360,135 393,143 394,160" fill="none" stroke="#e63946" stroke-width="16"/>
+  <!-- Ribbon fold/bow details -->
+  <path d="M360,135 C365,120 380,120 385,135 Z" fill="#e63946" stroke="#9a031e" stroke-width="1"/>
+</svg>

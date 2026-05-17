@@ -1,0 +1,155 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<!-- Payment Processing Overlay -->
+<div id="payment-overlay" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-90 d-none d-flex flex-column align-items-center justify-content-center text-light" style="z-index: 2000;">
+    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h5 class="fw-bold outfit-font mb-2">Simulating Secure Payment Gateway...</h5>
+    <p class="text-muted small">Validating credit card credentials with server, please do not close or reload this page.</p>
+</div>
+
+<div class="container py-4 text-light">
+    <h2 class="fw-bold outfit-font mb-4 text-light"><i class="fa-solid fa-credit-card text-primary me-2"></i>Checkout & Settlement</h2>
+
+    <div class="row g-5">
+        <!-- Billing Details Form -->
+        <div class="col-lg-7">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 shadow">
+                <form id="checkout-form" method="POST" onsubmit="triggerPaymentLoader(event)">
+                    {% csrf_token %}
+                    
+                    <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary">
+                        <i class="fa-solid fa-truck text-secondary me-2"></i>Shipping Address
+                    </h5>
+                    
+                    <div class="row g-3 mb-5">
+                        <div class="col-12">
+                            <label for="id_full_name" class="form-label small fw-bold">Full Name</label>
+                            {{ form.full_name }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="id_email" class="form-label small fw-bold">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="id_address" class="form-label small fw-bold">Street Address</label>
+                            {{ form.address }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="id_city" class="form-label small fw-bold">City</label>
+                            {{ form.city }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="id_zip_code" class="form-label small fw-bold">Zip Code</label>
+                            {{ form.zip_code }}
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary">
+                        <i class="fa-solid fa-lock text-success me-2"></i>Simulated Card Payment
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="id_card_number" class="form-label small fw-bold">Credit Card Number</label>
+                            {{ form.card_number }}
+                            <div class="form-text text-muted small mt-1">Demo card placeholder: Enter any 16-digit card structure.</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="id_card_expiry" class="form-label small fw-bold">Expiration Date</label>
+                            {{ form.card_expiry }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="id_card_cvv" class="form-label small fw-bold">Security CVV</label>
+                            {{ form.card_cvv }}
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 mt-5 shadow-lg hover-scale text-light fw-bold">
+                        <i class="fa-solid fa-circle-check me-1 text-light"></i>Submit Order Checkout
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary Drawer -->
+        <div class="col-lg-5">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light shadow sticky-filters">
+                <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary">Order Summary</h5>
+                
+                <div class="d-flex flex-column gap-3 mb-4 max-height-checkout overflow-y-auto" style="max-height: 280px;">
+                    {% for item in cart.items.all %}
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-black rounded-2 overflow-hidden d-flex align-items-center justify-content-center me-2 border border-secondary" style="width: 50px; height: 50px; flex-shrink: 0;">
+                                    {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" class="img-fluid object-fit-cover w-100 h-100" alt="{{ item.product.name }}">
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold outfit-font small" style="font-size: 0.85rem;">{{ item.product.name }}</h6>
+                                    <span class="text-muted small">Qty: {{ item.quantity }}</span>
+                                </div>
+                            </div>
+                            <span class="fw-medium text-primary small">${{ item.subtotal }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <hr class="border-secondary my-3">
+                
+                <div class="d-flex justify-content-between mb-3 small">
+                    <span class="text-secondary">Subtotal</span>
+                    <span class="fw-medium">${{ cart.total_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 small">
+                    <span class="text-secondary">Shipping</span>
+                    <span class="text-success fw-medium">FREE</span>
+                </div>
+                
+                <hr class="border-secondary my-3">
+                
+                <div class="d-flex justify-content-between mb-0">
+                    <span class="fw-bold outfit-font">Order Total</span>
+                    <span class="fw-bold outfit-font text-primary fs-5">${{ cart.total_price }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function triggerPaymentLoader(e) {
+        e.preventDefault();
+        
+        // Basic check for form validations
+        const form = document.getElementById('checkout-form');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        // Show Loading Screen
+        const overlay = document.getElementById('payment-overlay');
+        overlay.classList.remove('d-none');
+        
+        // Wait 3 seconds to simulate bank verification before submitting
+        setTimeout(() => {
+            form.submit();
+        }, 3000);
+    }
+</script>
+{% endblock %}

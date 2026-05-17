@@ -1,0 +1,194 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard Control | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<div class="container py-4 text-light">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-5 pb-3 border-bottom border-secondary">
+        <div>
+            <h2 class="fw-bold outfit-font mb-0 text-light"><i class="fa-solid fa-chart-line text-warning me-2"></i>Admin Dashboard</h2>
+            <p class="text-muted mb-0 small">Overview of platform metrics, product catalogs, and customer transactions.</p>
+        </div>
+        <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill small">Staff Privileges Active</span>
+    </div>
+
+    <!-- KPIs Metric Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Sales -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark text-center shadow h-100">
+                <div class="bg-gradient-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow-lg" style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-dollar-sign text-light fs-5"></i>
+                </div>
+                <span class="text-muted small d-block mb-1">Total Sales Revenue</span>
+                <h4 class="fw-bold outfit-font text-light">${{ total_sales }}</h4>
+            </div>
+        </div>
+        <!-- Orders -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark text-center shadow h-100">
+                <div class="bg-gradient-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow-lg" style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-receipt text-light fs-5"></i>
+                </div>
+                <span class="text-muted small d-block mb-1">Total Orders</span>
+                <h4 class="fw-bold outfit-font text-light">{{ total_orders }}</h4>
+            </div>
+        </div>
+        <!-- Products -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark text-center shadow h-100">
+                <div class="bg-gradient-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow-lg" style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-tags text-light fs-5"></i>
+                </div>
+                <span class="text-muted small d-block mb-1">Active Products</span>
+                <h4 class="fw-bold outfit-font text-light">{{ total_products }}</h4>
+            </div>
+        </div>
+        <!-- Users -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark text-center shadow h-100">
+                <div class="bg-gradient-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow-lg" style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-users text-light fs-5"></i>
+                </div>
+                <span class="text-muted small d-block mb-1">Registered Users</span>
+                <h4 class="fw-bold outfit-font text-light">{{ total_users }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace columns -->
+    <div class="row g-5">
+        <!-- Logs Column (Orders & Products Lists) -->
+        <div class="col-lg-7">
+            <!-- Recent Orders Card -->
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 shadow mb-5">
+                <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary"><i class="fa-solid fa-clock-rotate-left me-2 text-secondary"></i>Recent Orders</h5>
+                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                    <table class="table table-dark table-hover align-middle border-0 mb-0">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase outfit-font border-bottom border-secondary">
+                                <th scope="col" class="border-0 pb-2">Order</th>
+                                <th scope="col" class="border-0 pb-2">Customer</th>
+                                <th scope="col" class="border-0 pb-2 text-end">Amount</th>
+                                <th scope="col" class="border-0 pb-2 text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in latest_orders %}
+                                <tr class="border-bottom border-secondary-subtle small">
+                                    <td class="border-0 py-2 fw-medium">#000{{ order.id }}</td>
+                                    <td class="border-0 py-2">{{ order.full_name }}</td>
+                                    <td class="border-0 py-2 text-end text-primary fw-medium">${{ order.total_amount }}</td>
+                                    <td class="border-0 py-2 text-end">
+                                        <span class="badge {% if order.status == 'Paid' or order.status == 'Delivered' %}bg-success{% else %}bg-warning{% endif %} bg-opacity-20 text-{{ order.status|yesno:'success,warning,danger' }} border border-{{ order.status|yesno:'success,warning,danger' }} px-2 py-1 rounded-pill" style="font-size: 0.65rem;">{{ order.status }}</span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center py-4 text-muted border-0">No order logs available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Existing Products Catalog List -->
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 shadow">
+                <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary"><i class="fa-solid fa-boxes-stacked me-2 text-secondary"></i>Existing Products</h5>
+                <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                    <table class="table table-dark table-hover align-middle border-0 mb-0">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase outfit-font border-bottom border-secondary">
+                                <th scope="col" class="border-0 pb-2">Name</th>
+                                <th scope="col" class="border-0 pb-2">Category</th>
+                                <th scope="col" class="border-0 pb-2 text-end">Stock</th>
+                                <th scope="col" class="border-0 pb-2 text-end">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prod in all_products %}
+                                <tr class="border-bottom border-secondary-subtle small">
+                                    <td class="border-0 py-2 fw-medium text-truncate" style="max-width: 180px;">{{ prod.name }}</td>
+                                    <td class="border-0 py-2 text-muted">{{ prod.category.name }}</td>
+                                    <td class="border-0 py-2 text-end"><span class="fw-bold {% if prod.stock == 0 %}text-danger{% elif prod.stock <= 3 %}text-warning{% else %}text-success{% endif %}">{{ prod.stock }}</span></td>
+                                    <td class="border-0 py-2 text-end text-primary fw-medium">${{ prod.price }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center py-4 text-muted border-0">No product items catalogue list.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add New Product Form Column -->
+        <div class="col-lg-5">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light shadow sticky-filters">
+                <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary"><i class="fa-solid fa-square-plus me-2 text-success"></i>Add New Product</h5>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="id_name" class="form-label small fw-bold text-light">Product Name</label>
+                            {{ product_form.name }}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="id_description" class="form-label small fw-bold text-light">Description</label>
+                            {{ product_form.description }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_price" class="form-label small fw-bold text-light">Price ($)</label>
+                            {{ product_form.price }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_stock" class="form-label small fw-bold text-light">Stock Units</label>
+                            {{ product_form.stock }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_category" class="form-label small fw-bold text-light">Category</label>
+                            {{ product_form.category }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_brand" class="form-label small fw-bold text-light">Brand</label>
+                            {{ product_form.brand }}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="id_image" class="form-label small fw-bold text-light">Display Product Image</label>
+                            {{ product_form.image }}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="id_tryon_image" class="form-label small fw-bold text-light">Try-On Graphic Asset (Transparent PNG)</label>
+                            {{ product_form.tryon_image }}
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="id_tryon_type" class="form-label small fw-bold text-light">Try-On Category Fit</label>
+                            {{ product_form.tryon_type }}
+                        </div>
+
+                        <div class="col-md-4 d-flex align-items-center pt-3">
+                            <div class="form-check">
+                                {{ product_form.featured }}
+                                <label for="id_featured" class="form-check-label small fw-bold text-light ms-1">Featured</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning w-100 rounded-pill py-3 mt-4 text-dark fw-bold shadow"><i class="fa-solid fa-save me-1"></i>Save Product to Store</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

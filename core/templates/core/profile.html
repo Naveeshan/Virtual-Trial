@@ -1,0 +1,98 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}User Profile | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<div class="container py-4 text-light">
+    <h2 class="fw-bold outfit-font mb-4 text-light"><i class="fa-solid fa-user-circle text-primary me-2"></i>My Customer Profile</h2>
+
+    <div class="row g-4">
+        <!-- Profile Meta Info Card -->
+        <div class="col-lg-4">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light shadow mb-4">
+                <div class="text-center mb-4">
+                    <!-- Profile avatar placeholder using initials -->
+                    <div class="bg-primary bg-gradient rounded-circle text-center d-flex align-items-center justify-content-center text-light mx-auto mb-3 fw-bold shadow-lg" style="width: 80px; height: 80px; font-size: 2rem;">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </div>
+                    <h5 class="fw-bold outfit-font text-light mb-1">{{ request.user.username }}</h5>
+                    <span class="badge bg-secondary rounded-pill px-3 py-1 small">Aura Member</span>
+                </div>
+                
+                <hr class="border-secondary my-4">
+                
+                <div class="d-flex flex-column gap-3 small">
+                    <div>
+                        <span class="text-secondary d-block">Full Name</span>
+                        <span class="fw-medium text-light">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+                    </div>
+                    <div>
+                        <span class="text-secondary d-block">Email Address</span>
+                        <span class="fw-medium text-light">{{ request.user.email }}</span>
+                    </div>
+                    <div>
+                        <span class="text-secondary d-block">Account Status</span>
+                        <span class="fw-medium text-success d-flex align-items-center"><i class="fa-solid fa-circle-check me-1"></i>Active</span>
+                    </div>
+                </div>
+                
+                {% if request.user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-warning w-100 rounded-pill py-2 mt-4 text-dark fw-bold"><i class="fa-solid fa-chart-line me-2"></i>Admin Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Orders History List -->
+        <div class="col-lg-8">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light shadow">
+                <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary">
+                    <i class="fa-solid fa-clipboard-list text-secondary me-2"></i>Order History
+                </h5>
+                
+                {% if orders %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for order in orders %}
+                            <div class="card bg-dark border border-secondary p-3 rounded-4 mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                                    <div>
+                                        <h6 class="mb-0 fw-bold outfit-font text-light small">Order #000{{ order.id }}</h6>
+                                        <small class="text-muted" style="font-size: 0.75rem;">Placed on {{ order.created_at|date:"F d, Y" }}</small>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge {% if order.status == 'Paid' or order.status == 'Delivered' %}bg-success{% else %}bg-warning{% endif %} bg-gradient px-3 py-1 rounded-pill small">
+                                            {{ order.status }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="small mb-3 text-secondary">
+                                    <!-- Items loop inside this order -->
+                                    {% for item in order.items.all %}
+                                        <div class="d-flex align-items-center justify-content-between text-muted border-bottom border-secondary-subtle py-1">
+                                            <span>{{ item.quantity }} x {{ item.product.name }}</span>
+                                            <span>${{ item.subtotal }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-between pt-1">
+                                    <span class="small text-muted">Shipped to: {{ order.address }}, {{ order.city }}</span>
+                                    <span class="fw-bold text-primary">Total: ${{ order.total_amount }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-box-open text-muted fs-1 mb-3"></i>
+                        <h6 class="fw-bold outfit-font text-light">No Orders Found</h6>
+                        <p class="text-muted small">You haven't placed any order transactions on this simulated platform yet.</p>
+                        <a href="{% url 'products' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4 mt-2">Start Shopping</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

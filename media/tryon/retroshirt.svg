@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 350" width="500" height="350">
+  <!-- Shirt main body overlay chest structure -->
+  <path d="M100,50 L400,50 L460,350 L40,350 Z" fill="#f8f9fa" stroke="#e9ecef" stroke-width="4"/>
+  <!-- Left arm shoulder fold -->
+  <path d="M40,350 L100,50 L50,80 L20,350 Z" fill="#e9ecef"/>
+  <!-- Right arm shoulder fold -->
+  <path d="M460,350 L400,50 L450,80 L480,350 Z" fill="#e9ecef"/>
+  <!-- V-neck inner drop dark skin shade area -->
+  <path d="M200,50 C210,120 290,120 300,50 Z" fill="none" stroke="#212529" stroke-width="6"/>
+  <!-- Elegant shirt collars -->
+  <!-- Left collar -->
+  <path d="M200,50 L150,90 L200,105 L250,50 Z" fill="#6366f1" stroke="#4f46e5" stroke-width="2"/>
+  <!-- Right collar -->
+  <path d="M300,50 L350,90 L300,105 L250,50 Z" fill="#6366f1" stroke="#4f46e5" stroke-width="2"/>
+  <!-- Shirt buttons center line panel -->
+  <line x1="250" y1="105" x2="250" y2="350" stroke="#ced4da" stroke-width="4" stroke-dasharray="8,8"/>
+  <!-- Tiny Indigo buttons -->
+  <circle cx="250" cy="150" r="6" fill="#4f46e5"/>
+  <circle cx="250" cy="230" r="6" fill="#4f46e5"/>
+  <circle cx="250" cy="310" r="6" fill="#4f46e5"/>
+</svg>

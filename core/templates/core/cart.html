@@ -1,0 +1,201 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<div class="container py-4 text-light">
+    <h2 class="fw-bold outfit-font mb-4 text-light"><i class="fa-solid fa-cart-shopping text-primary me-2"></i>Your Shopping Cart</h2>
+
+    <div class="row g-4">
+        <!-- Cart Items List -->
+        <div class="col-lg-8">
+            {% if cart.items.all %}
+                <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 shadow mb-4">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle border-0 mb-0">
+                            <thead>
+                                <tr class="text-secondary small text-uppercase outfit-font border-bottom border-secondary">
+                                    <th scope="col" class="border-0 pb-3">Product</th>
+                                    <th scope="col" class="border-0 pb-3 text-center" style="width: 150px;">Quantity</th>
+                                    <th scope="col" class="border-0 pb-3 text-end" style="width: 120px;">Subtotal</th>
+                                    <th scope="col" class="border-0 pb-3 text-end" style="width: 60px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart.items.all %}
+                                    <tr id="cart-row-{{ item.id }}" class="border-bottom border-secondary-subtle">
+                                        <!-- Product Detail -->
+                                        <td class="border-0 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-black rounded-3 overflow-hidden d-flex align-items-center justify-content-center me-3 border border-secondary" style="width: 70px; height: 70px; flex-shrink: 0;">
+                                                    {% if item.product.image %}
+                                                        <img src="{{ item.product.image.url }}" class="img-fluid object-fit-cover w-100 h-100" alt="{{ item.product.name }}">
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1 fw-bold outfit-font small"><a href="{% url 'product_detail' item.product.slug %}" class="text-light text-decoration-none">{{ item.product.name }}</a></h6>
+                                                    <span class="text-muted small">${{ item.product.price }} &middot; {{ item.product.brand }}</span>
+                                                    {% if item.product.tryon_image %}
+                                                        <div class="mt-1">
+                                                            <a href="{% url 'tryon' %}?product={{ item.product.id }}" class="badge bg-cyan text-dark text-decoration-none small"><i class="fa-solid fa-magic me-1"></i>Try-On Active</a>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- AJAX Quantity Controllers -->
+                                        <td class="border-0 py-3 text-center">
+                                            <div class="d-inline-flex align-items-center border border-secondary rounded-pill px-2 py-1 bg-dark">
+                                                <button type="button" class="btn btn-link text-light border-0 p-0 fs-6 px-1" onclick="changeQuantity({{ item.id }}, 'decrease')"><i class="fa-solid fa-minus"></i></button>
+                                                <span id="qty-val-{{ item.id }}" class="mx-2 fw-bold text-center outfit-font small" style="min-width: 24px;">{{ item.quantity }}</span>
+                                                <button type="button" class="btn btn-link text-light border-0 p-0 fs-6 px-1" onclick="changeQuantity({{ item.id }}, 'increase')"><i class="fa-solid fa-plus"></i></button>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Subtotal -->
+                                        <td class="border-0 py-3 text-end fw-bold outfit-font text-primary" id="subtotal-val-{{ item.id }}">
+                                            ${{ item.subtotal }}
+                                        </td>
+                                        
+                                        <!-- Delete Triggers -->
+                                        <td class="border-0 py-3 text-end">
+                                            <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-link text-danger p-0" title="Remove Product"><i class="fa-regular fa-trash-can fs-5"></i></a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card glassmorphism-card border border-secondary p-5 bg-dark text-center text-light rounded-4 shadow">
+                    <i class="fa-solid fa-bag-shopping text-muted fs-1 mb-3"></i>
+                    <h4 class="fw-bold outfit-font text-light">Your Cart is Empty</h4>
+                    <p class="text-muted small">Looks like you haven't added any luxury products to your bag yet.</p>
+                    <a href="{% url 'products' %}" class="btn btn-primary rounded-pill px-5 py-3 mt-3 text-light"><i class="fa-solid fa-store me-1 text-light"></i>Browse Products Catalog</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Cart Summary Billing Invoice Panel -->
+        {% if cart.items.all %}
+            <div class="col-lg-4">
+                <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light shadow sticky-filters">
+                    <h5 class="fw-bold outfit-font text-light mb-4 pb-2 border-bottom border-secondary">Order Invoice</h5>
+                    
+                    <div class="d-flex justify-content-between mb-3 small">
+                        <span class="text-muted">Items Subtotal</span>
+                        <span class="fw-medium" id="invoice-subtotal">${{ cart.total_price }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-3 small">
+                        <span class="text-muted">Simulated Shipping</span>
+                        <span class="text-success fw-medium">FREE</span>
+                    </div>
+                    
+                    <hr class="border-secondary my-3">
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold outfit-font">Estimated Total</span>
+                        <span class="fw-bold outfit-font text-primary fs-5" id="invoice-total">${{ cart.total_price }}</span>
+                    </div>
+                    
+                    <a href="{% url 'checkout' %}" class="btn btn-primary w-100 rounded-pill py-3 shadow-lg hover-scale text-light"><i class="fa-solid fa-circle-check me-2 text-light"></i>Proceed to Checkout</a>
+                    <a href="{% url 'products' %}" class="btn btn-outline-secondary w-100 rounded-pill py-3 mt-2"><i class="fa-solid fa-arrow-left me-2"></i>Continue Shopping</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // AJAX Quantity Handler
+    function changeQuantity(itemId, action) {
+        const formData = new FormData();
+        formData.append('action', action);
+        
+        // Get CSRF Token from base template environment cookies
+        const csrfToken = '{{ csrf_token }}';
+        
+        fetch(`/cart/update/${itemId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'updated') {
+                // Update Quantity Text
+                document.getElementById(`qty-val-${itemId}`).innerText = data.quantity;
+                // Update Subtotal Pricing
+                document.getElementById(`subtotal-val-${itemId}`).innerText = `$${parseFloat(data.subtotal).toFixed(2)}`;
+                // Update Invoice
+                document.getElementById('invoice-subtotal').innerText = `$${parseFloat(data.total).toFixed(2)}`;
+                document.getElementById('invoice-total').innerText = `$${parseFloat(data.total).toFixed(2)}`;
+                // Update Nav Badges
+                const badges = document.querySelectorAll('.cart-badge');
+                badges.forEach(b => b.innerText = data.items_count);
+                
+                showToastNotification('Quantity updated successfully.', 'success');
+            } else if (data.status === 'removed') {
+                // Remove the row from DOM
+                const row = document.getElementById(`cart-row-${itemId}`);
+                row.remove();
+                
+                // If cart is now completely empty, reload page to show empty cart banner
+                if (data.items_count === 0) {
+                    location.reload();
+                } else {
+                    document.getElementById('invoice-subtotal').innerText = `$${parseFloat(data.total).toFixed(2)}`;
+                    document.getElementById('invoice-total').innerText = `$${parseFloat(data.total).toFixed(2)}`;
+                    const badges = document.querySelectorAll('.cart-badge');
+                    badges.forEach(b => b.innerText = data.items_count);
+                    showToastNotification('Product removed from cart.', 'warning');
+                }
+            }
+        })
+        .catch(err => {
+            console.error('Quantity update failed:', err);
+            showToastNotification('Failed to update cart quantity.', 'danger');
+        });
+    }
+
+    // Dynamic UI toast triggers helper
+    function showToastNotification(message, type) {
+        const toastContainer = document.querySelector('.toast-container');
+        const id = 'toast-' + Math.random().toString(36).substr(2, 9);
+        
+        let icon = '<i class="fa-solid fa-circle-info me-2"></i>';
+        if (type === 'success') icon = '<i class="fa-solid fa-circle-check me-2"></i>';
+        if (type === 'warning') icon = '<i class="fa-solid fa-triangle-exclamation me-2"></i>';
+        if (type === 'danger') icon = '<i class="fa-solid fa-circle-xmark me-2"></i>';
+
+        const toastHtml = `
+            <div id="${id}" class="toast align-items-center text-white bg-${type || 'primary'} border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        ${icon} ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastElement = document.getElementById(id);
+        const bsToast = new bootstrap.Toast(toastElement, { delay: 4000 });
+        bsToast.show();
+        
+        // Remove toast from DOM after hidden
+        toastElement.addEventListener('hidden.bs.toast', () => {
+            toastElement.remove();
+        });
+    }
+</script>
+{% endblock %}

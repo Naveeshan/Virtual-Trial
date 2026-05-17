@@ -1,0 +1,237 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} Details | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<div class="container py-4 text-light">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-secondary text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products' %}" class="text-secondary text-decoration-none">Shop</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products' %}?category={{ product.category.slug }}" class="text-secondary text-decoration-none">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active text-light" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Main Product Block -->
+    <div class="row g-5 mb-5">
+        <!-- Product Image Panel -->
+        <div class="col-md-6">
+            <div class="card border border-secondary shadow-lg overflow-hidden position-relative rounded-4 p-4 d-flex align-items-center justify-content-center" style="min-height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, rgba(9,9,11,1) 90%);">
+                <!-- Wishlist Toggle Link -->
+                <a href="{% url 'toggle_wishlist' product.id %}" class="position-absolute top-0 end-0 m-4 btn btn-dark btn-sm rounded-circle p-2 shadow border border-secondary text-light d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; z-index: 10;">
+                    {% if in_wishlist %}
+                        <i class="fa-solid fa-heart text-danger fs-5"></i>
+                    {% else %}
+                        <i class="fa-regular fa-heart text-light fs-5"></i>
+                    {% endif %}
+                </a>
+                
+                {% if product.tryon_image %}
+                    <span class="position-absolute top-0 start-0 m-4 badge bg-cyan text-dark fw-bold shadow">
+                        <i class="fa-solid fa-magic me-1"></i>Try-On Active
+                    </span>
+                {% endif %}
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="img-fluid rounded-3 object-fit-contain w-100" style="max-height: 420px; transition: transform 0.5s ease;" alt="{{ product.name }}">
+                {% else %}
+                    <div class="text-muted"><i class="fa-solid fa-image me-1"></i>No Image Available</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Purchase Information -->
+        <div class="col-md-6">
+            <div class="d-flex flex-column h-100">
+                <span class="brand-label mb-1">{{ product.brand }}</span>
+                <h1 class="fw-bold outfit-font text-light mb-2 fs-2">{{ product.name }}</h1>
+                
+                <!-- Ratings Summary -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="text-warning small me-2">
+                        {% if product.average_rating > 0 %}
+                            <i class="fa-solid fa-star text-warning"></i> <span class="text-light fw-medium">{{ product.average_rating|stringformat:".1f" }} / 5.0</span>
+                        {% else %}
+                            <i class="fa-regular fa-star text-muted"></i> <span class="text-muted small">No Reviews</span>
+                        {% endif %}
+                    </div>
+                    <span class="text-secondary small">| &nbsp; {{ reviews.count }} Customer Review{{ reviews.count|pluralize }}</span>
+                </div>
+
+                <!-- Price and Stock Details -->
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="price-text fs-2">${{ product.price }}</span>
+                    {% if product.stock > 0 %}
+                        <span class="badge bg-success bg-gradient px-3 py-1 rounded-pill small fw-bold">In Stock</span>
+                    {% else %}
+                        <span class="badge bg-danger bg-gradient px-3 py-1 rounded-pill small fw-bold">Out of Stock</span>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <p class="text-muted mb-4 small" style="line-height: 1.7; font-size: 0.95rem;">
+                    {{ product.description }}
+                </p>
+
+                <hr class="border-secondary mb-4">
+
+                <!-- Form Cart Add -->
+                {% if product.stock > 0 %}
+                    <form action="{% url 'add_to_cart' product.id %}" method="POST" class="mb-4">
+                        {% csrf_token %}
+                        <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+                            <div class="quantity-input-box d-flex align-items-center border border-secondary rounded-pill px-2 py-1 bg-dark">
+                                <button type="button" class="btn btn-link text-light border-0 p-0 fs-5 px-2" onclick="var q = document.getElementById('quantity'); if (parseInt(q.value) > 1) q.value = parseInt(q.value) - 1;"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" id="quantity" name="quantity" class="form-control bg-transparent text-light border-0 text-center fw-bold p-0 hide-arrows" style="width: 40px;" value="1" min="1" max="{{ product.stock }}">
+                                <button type="button" class="btn btn-link text-light border-0 p-0 fs-5 px-2" onclick="var q = document.getElementById('quantity'); if (parseInt(q.value) < {{ product.stock }}) q.value = parseInt(q.value) + 1;"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 shadow-lg hover-scale text-light">
+                                <i class="fa-solid fa-cart-plus me-2 text-light"></i>Add to Cart
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+
+                <!-- Try-On Callout Button -->
+                {% if product.tryon_image %}
+                    <div class="card glassmorphism-card border border-cyan p-4 rounded-4 bg-dark text-light mb-4 shadow">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <div class="bg-cyan bg-gradient rounded-circle p-3 d-flex align-items-center justify-content-center text-dark shadow" style="width: 50px; height: 50px;">
+                                <i class="fa-solid fa-magic fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold outfit-font text-light">Virtual Try-On Screen Fit</h6>
+                                <p class="text-muted mb-0 small">Instantly try this product on your screen using webcam snapshot overlay features!</p>
+                            </div>
+                            <a href="{% url 'tryon' %}?product={{ product.id }}" class="btn btn-cyan rounded-pill px-4 py-3 shadow-sm hover-scale text-dark fw-bold">
+                                <i class="fa-solid fa-camera me-1"></i>Virtual Try-On
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Product Recommendations Section -->
+    {% if recommendations %}
+        <section class="py-4 border-top border-secondary mb-5">
+            <h4 class="fw-bold outfit-font text-light mb-4 d-flex align-items-center">
+                <i class="fa-solid fa-wand-magic-sparkles text-primary me-2"></i>You May Also Like
+            </h4>
+            <div class="row g-4">
+                {% for rec in recommendations %}
+                    <div class="col-lg-3 col-md-6 col-sm-12">
+                        <div class="card product-card h-100 bg-dark border border-secondary shadow-lg overflow-hidden position-relative rounded-4">
+                            <!-- Image Container -->
+                            <div class="product-img-wrapper position-relative overflow-hidden p-3" style="height: 180px;">
+                                {% if rec.image %}
+                                    <img src="{{ rec.image.url }}" class="img-fluid w-100 h-100 object-fit-contain transition-transform" alt="{{ rec.name }}">
+                                {% endif %}
+                                <div class="product-hover-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center gap-2" style="background: rgba(9,9,11,0.75); opacity: 0; transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
+                                    {% if rec.tryon_image %}
+                                        <a href="{% url 'tryon' %}?product={{ rec.id }}" class="btn btn-cyan btn-sm rounded-pill px-3 shadow fw-bold"><i class="fa-solid fa-magic me-1"></i>Try On</a>
+                                    {% endif %}
+                                    <a href="{% url 'product_detail' rec.slug %}" class="btn btn-light btn-sm rounded-pill px-3 shadow fw-bold text-dark"><i class="fa-solid fa-eye me-1"></i>Details</a>
+                                </div>
+                            </div>
+                            <!-- Details -->
+                            <div class="card-body p-3 d-flex flex-column">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="brand-label" style="font-size: 0.65rem;">{{ rec.brand }}</span>
+                                    <span class="text-muted small" style="font-size: 0.65rem;">{{ rec.category.name }}</span>
+                                </div>
+                                <h6 class="product-title mb-2 small"><a href="{% url 'product_detail' rec.slug %}" class="text-light text-decoration-none fw-semibold">{{ rec.name }}</a></h6>
+                                <div class="d-flex align-items-center justify-content-between mt-auto">
+                                    <span class="price-text text-primary" style="font-size: 0.95rem;">${{ rec.price }}</span>
+                                    <a href="{% url 'add_to_cart' rec.id %}" class="btn btn-outline-primary btn-sm rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <i class="fa-solid fa-cart-shopping text-light fs-7"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Reviews ratings lists & reviews posting forms -->
+    <section class="py-4 border-top border-secondary">
+        <div class="row g-5">
+            <!-- Review listing -->
+            <div class="col-md-6">
+                <h4 class="fw-bold outfit-font text-light mb-4 d-flex align-items-center">
+                    <i class="fa-solid fa-comments text-primary me-2"></i>Reviews ({{ reviews.count }})
+                </h4>
+                {% if reviews %}
+                    <div class="d-flex flex-column gap-3 max-height-reviews overflow-y-auto pr-2" style="max-height: 450px;">
+                        {% for review in reviews %}
+                            <div class="card glassmorphism-card border border-secondary p-3 bg-dark rounded-4 text-light shadow-sm">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-secondary rounded-circle text-center d-flex align-items-center justify-content-center text-light me-2 fw-bold" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                            {{ review.user.username|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold outfit-font small">{{ review.user.username }}</h6>
+                                            <small class="text-muted" style="font-size: 0.75rem;">{{ review.created_at|date:"F d, Y" }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="text-warning small">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fa-solid fa-star"></i>
+                                            {% else %}
+                                                <i class="fa-regular fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-0">{{ review.comment }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="card bg-dark border border-secondary p-4 text-center text-light rounded-4">
+                        <i class="fa-regular fa-comments text-muted fs-3 mb-2"></i>
+                        <p class="text-muted small mb-0">No reviews yet for this product. Be the first to share your experience!</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Post a review form -->
+            <div class="col-md-6">
+                <h4 class="fw-bold outfit-font text-light mb-4 d-flex align-items-center">
+                    <i class="fa-solid fa-pen-to-square text-primary me-2"></i>Write a Review
+                </h4>
+                <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 shadow">
+                    {% if request.user.is_authenticated %}
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="id_rating" class="form-label small fw-bold text-light">Rating Score</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_comment" class="form-label small fw-bold text-light">Your Comments</label>
+                                {{ review_form.comment }}
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 mt-2 text-light"><i class="fa-solid fa-paper-plane me-2 text-light"></i>Submit Review</button>
+                        </form>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fa-solid fa-lock text-muted fs-2 mb-3 d-block"></i>
+                            <p class="small text-muted mb-3">You must be signed in to submit reviews for catalog items.</p>
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4">Sign In Now</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

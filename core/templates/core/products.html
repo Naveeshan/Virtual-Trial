@@ -1,0 +1,170 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Shop Catalog | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Top Bar -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary">
+        <div>
+            <h2 class="fw-bold outfit-font mb-0 text-light">Fashion Collections</h2>
+            <p class="text-muted mb-0 small">Showing {{ products.count }} product{{ products.count|pluralize }} available for immediate trial.</p>
+        </div>
+        
+        <!-- Quick Sorting -->
+        <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+            <span class="small text-muted text-nowrap">Sort By:</span>
+            <select class="form-select form-select-sm bg-dark text-light border-secondary rounded-pill px-3" onchange="location = this.value;">
+                <option value="?{% if query %}q={{ query }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}sort=" {% if not sort_by %}selected{% endif %}>Default</option>
+                <option value="?{% if query %}q={{ query }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}sort=price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="?{% if query %}q={{ query }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}sort=price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="?{% if query %}q={{ query }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}sort=newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3 col-md-4">
+            <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light sticky-filters shadow">
+                <form method="GET" action="{% url 'products' %}">
+                    <!-- Carry forward search and sorting values -->
+                    {% if query %}
+                        <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+                    {% if sort_by %}
+                        <input type="hidden" name="sort" value="{{ sort_by }}">
+                    {% endif %}
+                    
+                    <h5 class="fw-bold outfit-font text-light mb-4 d-flex align-items-center">
+                        <i class="fa-solid fa-sliders text-primary me-2"></i>Filter Options
+                    </h5>
+                    
+                    <!-- Categories -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-light mb-3 small tracking-wide text-uppercase">Categories</h6>
+                        <div class="d-flex flex-column gap-2">
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}" class="small text-decoration-none {% if not current_category %}text-primary fw-medium{% else %}text-muted{% endif %}">
+                                <i class="fa-solid fa-tags me-2"></i>All Categories
+                            </a>
+                            {% for cat in categories %}
+                                <a href="?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}" class="small text-decoration-none {% if current_category == cat.slug %}text-primary fw-medium{% else %}text-muted{% endif %}">
+                                    {% if cat.slug == 'glasses' %}<i class="fa-solid fa-sunglasses me-2"></i>{% elif cat.slug == 'hats' %}<i class="fa-solid fa-hat-cowboy-side me-2"></i>{% elif cat.slug == 'clothes' %}<i class="fa-solid fa-shirt me-2"></i>{% else %}<i class="fa-solid fa-gem me-2"></i>{% endif %}
+                                    {{ cat.name }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Brands -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-light mb-3 small tracking-wide text-uppercase">Brands</h6>
+                        <div class="d-flex flex-column gap-2 max-height-brand overflow-y-auto pr-1">
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}" class="small text-decoration-none {% if not current_brand %}text-primary fw-medium{% else %}text-muted{% endif %}">
+                                All Brands
+                            </a>
+                            {% for brd in brands %}
+                                {% if brd %}
+                                    <a href="?brand={{ brd }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}" class="small text-decoration-none {% if current_brand == brd %}text-primary fw-medium{% else %}text-muted{% endif %}">
+                                        {{ brd }}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Price Filter -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-light mb-3 small tracking-wide text-uppercase">Price Range ($)</h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="number" name="min_price" class="form-control form-control-sm bg-dark text-light border-secondary rounded-3" placeholder="Min" value="{{ min_price|default:'' }}" min="0">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="max_price" class="form-control form-control-sm bg-dark text-light border-secondary rounded-3" placeholder="Max" value="{{ max_price|default:'' }}" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-sm w-100 rounded-pill py-2 shadow-sm text-light"><i class="fa-solid fa-filter me-2 text-light"></i>Apply Price Filter</button>
+                    {% if current_category or current_brand or min_price or max_price or query %}
+                        <a href="{% url 'products' %}" class="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2 mt-2"><i class="fa-solid fa-rotate-left me-2"></i>Clear Filters</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- Catalog Grids -->
+        <div class="col-lg-9 col-md-8">
+            {% if products %}
+                <div class="row g-4">
+                    {% for product in products %}
+                        <div class="col-lg-4 col-md-6 col-sm-12">
+                            <div class="card product-card h-100 bg-dark border border-secondary shadow-lg overflow-hidden position-relative rounded-4">
+                                <!-- Try-on active label badge -->
+                                {% if product.tryon_image %}
+                                    <span class="position-absolute top-0 start-0 m-3 badge bg-cyan text-dark fw-bold shadow-sm" style="z-index: 10;">
+                                        <i class="fa-solid fa-magic me-1"></i>Try-On Active
+                                    </span>
+                                {% endif %}
+                                
+                                 <!-- Image Wrapper -->
+                                 <div class="product-img-wrapper position-relative overflow-hidden p-3" style="height: 220px;">
+                                     {% if product.image %}
+                                         <img src="{{ product.image.url }}" class="img-fluid w-100 h-100 object-fit-contain transition-transform" alt="{{ product.name }}">
+                                     {% else %}
+                                         <div class="text-muted fs-7"><i class="fa-solid fa-image me-1"></i>No Image</div>
+                                     {% endif %}
+                                     
+                                     <!-- Hover Overlay -->
+                                     <div class="product-hover-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center gap-2" style="background: rgba(9,9,11,0.75); opacity: 0; transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
+                                         {% if product.tryon_image %}
+                                             <a href="{% url 'tryon' %}?product={{ product.id }}" class="btn btn-cyan btn-sm rounded-pill px-3 shadow fw-bold"><i class="fa-solid fa-magic me-1"></i>Try On</a>
+                                         {% endif %}
+                                         <a href="{% url 'product_detail' product.slug %}" class="btn btn-light btn-sm rounded-pill px-3 shadow fw-bold text-dark"><i class="fa-solid fa-eye me-1"></i>Details</a>
+                                     </div>
+                                 </div>
+                                 
+                                 <!-- Details -->
+                                 <div class="card-body p-3 d-flex flex-column">
+                                     <div class="d-flex align-items-center justify-content-between mb-1">
+                                         <span class="brand-label">{{ product.brand }}</span>
+                                         <span class="text-muted small" style="font-size: 0.75rem;">{{ product.category.name }}</span>
+                                     </div>
+                                     <h6 class="product-title mb-2"><a href="{% url 'product_detail' product.slug %}" class="text-light text-decoration-none fw-semibold">{{ product.name }}</a></h6>
+                                     
+                                     <!-- Review rating average -->
+                                     <div class="d-flex align-items-center mb-3">
+                                         <div class="text-warning small me-1">
+                                             {% if product.average_rating > 0 %}
+                                                 <i class="fa-solid fa-star text-warning"></i> <span class="text-light small fw-medium" style="font-size: 0.8rem;">{{ product.average_rating|stringformat:".1f" }} / 5.0</span>
+                                             {% else %}
+                                                 <i class="fa-regular fa-star text-muted"></i> <span class="text-muted small" style="font-size: 0.8rem;">New Product</span>
+                                             {% endif %}
+                                         </div>
+                                     </div>
+                                     
+                                     <div class="d-flex align-items-center justify-content-between mt-auto">
+                                         <span class="price-text">${{ product.price }}</span>
+                                         <a href="{% url 'add_to_cart' product.id %}" class="btn btn-outline-primary btn-sm rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 36px; height: 36px;">
+                                             <i class="fa-solid fa-cart-shopping text-light"></i>
+                                         </a>
+                                     </div>
+                                 </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card glassmorphism-card border border-secondary p-5 bg-dark text-center text-light rounded-4 shadow">
+                    <i class="fa-solid fa-magnifying-glass-minus text-muted fs-1 mb-3"></i>
+                    <h5 class="fw-bold outfit-font">No Products Match Your Filter</h5>
+                    <p class="text-muted small">Try refining your search terms or clearing price range boundaries.</p>
+                    <a href="{% url 'products' %}" class="btn btn-primary rounded-pill px-4 py-2 mt-3 text-light">Reset All Filters</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 240" width="500" height="240">
+  <!-- Gold Chain Curve -->
+  <path d="M50,10 C80,180 420,180 450,10" fill="none" stroke="#d4af37" stroke-width="12" stroke-linecap="round" stroke-dasharray="2, 16"/>
+  <!-- Gold Chain Secondary inner rim -->
+  <path d="M54,10 C83,172 417,172 446,10" fill="none" stroke="#aa7c11" stroke-width="4"/>
+  <!-- Pendant Connector gold link -->
+  <rect x="240" y="152" width="20" height="20" rx="5" fill="#d4af37" stroke="#aa7c11" stroke-width="3"/>
+  <!-- Pendant: Emerald teardrop gem -->
+  <path d="M250,165 C220,205 220,230 250,235 C280,230 280,205 250,165 Z" fill="#0f9b0f" stroke="#0b730b" stroke-width="3"/>
+  <!-- Diamond sparkle ref inside gem -->
+  <ellipse cx="245" cy="205" rx="5" ry="12" fill="rgba(255,255,255,0.7)" transform="rotate(-30, 245, 205)"/>
+</svg>

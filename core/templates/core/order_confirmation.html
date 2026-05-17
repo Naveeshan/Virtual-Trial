@@ -1,0 +1,107 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | Aura Virtual Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-light text-center">
+    <div class="max-width-confirmation mx-auto" style="max-width: 680px;">
+        
+        <!-- Animated success check icon -->
+        <div class="success-icon-box bg-success bg-gradient rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center text-light shadow-lg scale-up-bounce" style="width: 80px; height: 80px;">
+            <i class="fa-solid fa-circle-check fs-1 text-light"></i>
+        </div>
+
+        <h1 class="fw-bold outfit-font text-light mb-2">Order Confirmed!</h1>
+        <p class="text-muted mb-5 small">Thank you for your simulated order! Your payment was processed successfully. Below is your transaction overview receipt.</p>
+
+        <!-- Visual Tracking Milestones Progress Bar -->
+        <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light mb-5 text-start shadow">
+            <h6 class="fw-bold outfit-font text-light mb-4 text-center text-uppercase small tracking-wider">Simulated Shipping Status</h6>
+            <div class="d-flex align-items-center justify-content-between position-relative px-3">
+                
+                <!-- Center Line -->
+                <div class="progress position-absolute start-0 end-0 top-50 translate-middle-y bg-secondary" style="height: 4px; z-index: 1;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 66%;" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <!-- Point 1 -->
+                <div class="step-point text-center position-relative" style="z-index: 2;">
+                    <div class="rounded-circle bg-success text-light d-flex align-items-center justify-content-center mx-auto shadow" style="width: 28px; height: 28px;"><i class="fa-solid fa-check fs-8 text-light"></i></div>
+                    <span class="small d-block text-light mt-2 fw-medium" style="font-size: 0.7rem;">Placed</span>
+                </div>
+                
+                <!-- Point 2 -->
+                <div class="step-point text-center position-relative" style="z-index: 2;">
+                    <div class="rounded-circle bg-success text-light d-flex align-items-center justify-content-center mx-auto shadow" style="width: 28px; height: 28px;"><i class="fa-solid fa-check fs-8 text-light"></i></div>
+                    <span class="small d-block text-light mt-2 fw-medium" style="font-size: 0.7rem;">Paid</span>
+                </div>
+
+                <!-- Point 3 -->
+                <div class="step-point text-center position-relative" style="z-index: 2;">
+                    <div class="rounded-circle bg-success text-light d-flex align-items-center justify-content-center mx-auto shadow" style="width: 28px; height: 28px;"><i class="fa-solid fa-check fs-8 text-light"></i></div>
+                    <span class="small d-block text-light mt-2 fw-medium" style="font-size: 0.7rem;">Packed</span>
+                </div>
+
+                <!-- Point 4 -->
+                <div class="step-point text-center position-relative" style="z-index: 2;">
+                    <div class="rounded-circle bg-secondary text-light d-flex align-items-center justify-content-center mx-auto shadow" style="width: 28px; height: 28px;"><i class="fa-solid fa-truck fs-8 text-light"></i></div>
+                    <span class="small d-block text-muted mt-2 fw-medium" style="font-size: 0.7rem;">Transit</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt Invoices Card -->
+        <div class="card glassmorphism-card border border-secondary p-4 bg-dark rounded-4 text-light text-start shadow mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary flex-wrap">
+                <div>
+                    <h5 class="fw-bold outfit-font text-light mb-0">Transaction Receipt</h5>
+                    <span class="text-muted small">Invoice ID: #000{{ order.id }}</span>
+                </div>
+                <span class="badge bg-success bg-gradient px-3 py-2 rounded-pill small">Paid</span>
+            </div>
+
+            <!-- Meta details -->
+            <div class="row g-3 mb-4 small">
+                <div class="col-6">
+                    <span class="text-secondary d-block">Recipient Name</span>
+                    <span class="fw-medium text-light">{{ order.full_name }}</span>
+                </div>
+                <div class="col-6">
+                    <span class="text-secondary d-block">Contact Email</span>
+                    <span class="fw-medium text-light">{{ order.email }}</span>
+                </div>
+                <div class="col-12">
+                    <span class="text-secondary d-block">Shipping Address</span>
+                    <span class="fw-medium text-light">{{ order.address }}, {{ order.city }} (Zip: {{ order.zip_code }})</span>
+                </div>
+            </div>
+
+            <!-- Items table breakdown -->
+            <h6 class="fw-bold text-light mb-3 small text-uppercase tracking-wider">Purchased Items</h6>
+            <div class="d-flex flex-column gap-3 mb-4">
+                {% for item in order.items.all %}
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <span class="text-muted">{{ item.quantity }} x {{ item.product.name }}</span>
+                        <span class="fw-medium text-primary">${{ item.subtotal }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <hr class="border-secondary my-3">
+
+            <div class="d-flex justify-content-between align-items-center mb-0">
+                <span class="fw-bold outfit-font text-light">Total Charged Amount</span>
+                <span class="fw-bold outfit-font text-primary fs-5">${{ order.total_amount }}</span>
+            </div>
+        </div>
+
+        <!-- Buttons Navigation -->
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="{% url 'products' %}" class="btn btn-primary rounded-pill px-4 py-3 text-light fw-bold shadow"><i class="fa-solid fa-store me-2 text-light"></i>Continue Shopping</a>
+            <a href="{% url 'profile' %}" class="btn btn-outline-secondary rounded-pill px-4 py-3"><i class="fa-solid fa-address-card me-2"></i>View Order History</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

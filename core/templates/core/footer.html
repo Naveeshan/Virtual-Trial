@@ -1,0 +1,70 @@
+<footer class="bg-dark text-secondary border-top border-secondary pt-5 pb-3 mt-auto footer-bg">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <!-- Brand & Description -->
+      <div class="col-lg-4 col-md-6">
+        <h5 class="text-light fw-bold outfit-font mb-3 d-flex align-items-center">
+          <i class="fa-solid fa-glasses text-primary me-2 fs-5"></i>
+          Aura Virtual Shop
+        </h5>
+        <p class="small text-muted" style="line-height: 1.6;">
+          Experience the future of fashion. Aura blends premium e-commerce with real-time web-based virtual trial technology so you can fit your favorite accessories, glasses, and outfits before checking out.
+        </p>
+        <div class="d-flex mt-3 gap-2">
+          <a href="#" class="btn btn-outline-secondary btn-sm rounded-circle social-icon-btn d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;"><i class="fa-brands fa-facebook-f text-light"></i></a>
+          <a href="#" class="btn btn-outline-secondary btn-sm rounded-circle social-icon-btn d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;"><i class="fa-brands fa-twitter text-light"></i></a>
+          <a href="#" class="btn btn-outline-secondary btn-sm rounded-circle social-icon-btn d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;"><i class="fa-brands fa-instagram text-light"></i></a>
+          <a href="#" class="btn btn-outline-secondary btn-sm rounded-circle social-icon-btn d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;"><i class="fa-brands fa-linkedin-in text-light"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="text-light fw-bold mb-3 outfit-font">Navigation</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{% url 'home' %}" class="text-secondary text-decoration-none hover-link">Home Landing</a></li>
+          <li><a href="{% url 'products' %}" class="text-secondary text-decoration-none hover-link">Product Catalog</a></li>
+          <li><a href="{% url 'tryon' %}" class="text-secondary text-decoration-none hover-link">Try-On Studio</a></li>
+          <li><a href="{% url 'cart' %}" class="text-secondary text-decoration-none hover-link">Shopping Cart</a></li>
+        </ul>
+      </div>
+
+      <!-- Account / Privacy -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="text-light fw-bold mb-3 outfit-font">User Center</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{% url 'profile' %}" class="text-secondary text-decoration-none hover-link">My Account</a></li>
+          <li><a href="{% url 'wishlist' %}" class="text-secondary text-decoration-none hover-link">My Wishlist</a></li>
+          <li><a href="{% url 'register' %}" class="text-secondary text-decoration-none hover-link">Sign Up Today</a></li>
+          <li><a href="{% url 'login' %}" class="text-secondary text-decoration-none hover-link">Sign In</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter Signup -->
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-light fw-bold mb-3 outfit-font">Newsletter</h6>
+        <p class="small text-muted mb-3">Subscribe to get notifications about new try-on drops and premium deals!</p>
+        <form class="d-flex w-100 position-relative" onsubmit="event.preventDefault(); alert('Subscribed to demo newsletter!');">
+          <input type="email" class="form-control rounded-pill px-4 bg-dark text-light border-secondary w-100 small" placeholder="Enter your email...">
+          <button class="btn btn-primary rounded-pill px-3 py-1 position-absolute end-0 top-50 translate-middle-y me-1 small text-light" type="submit">Join</button>
+        </form>
+      </div>
+    </div>
+
+    <hr class="border-secondary my-4">
+
+    <!-- Copyright -->
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
+        <p class="small text-muted mb-0">&copy; 2026 Aura Virtual Shop. Built with Python, Django, Bootstrap 5, & Custom HTML5 Canvas.</p>
+      </div>
+      <div class="col-md-6 text-center text-md-end">
+        <p class="small text-muted mb-0 d-flex gap-3 justify-content-center justify-content-md-end">
+          <a href="#" class="text-secondary text-decoration-none hover-link">Privacy Policy</a>
+          <span>&middot;</span>
+          <a href="#" class="text-secondary text-decoration-none hover-link">Terms of Service</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
